@@ -1,0 +1,12 @@
+T=1;
+T1=T/4;
+N=10;
+t1=-0.5;
+t2=0.5;
+syms t;
+xt=piecewise(abs(t)<=T1,1,T1<abs(t) & abs(t)<T/2,0);
+F=fourierCoeff(t,xt,T,t1,t2,N);
+FS_idx=0:2*N;
+figure;
+stem(FS_idx,F);
+grid on;

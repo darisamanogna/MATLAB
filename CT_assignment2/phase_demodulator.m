@@ -1,0 +1,3 @@
+function phase_demod=phase_demodulator(phase_modulator,phase_carrier)
+phase_demod=phase_modulator.*phase_carrier;
+end

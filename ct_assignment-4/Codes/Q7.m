@@ -1,0 +1,40 @@
+rng(0);
+bits = randi([0, 1], 1, 12000);
+bpsk_symbols = 1 - 2 * bits;
+T = 1; 
+samples_per_symbol = 4; 
+transmit_filter = @(symbols) repmat(symbols, 1, samples_per_symbol);
+receive_filter = @(samples) transmit_filter(samples);
+transmitted_samples = transmit_filter(bpsk_symbols);
+received_samples_noiseless = receive_filter(transmitted_samples);
+Es = mean(abs(bpsk_symbols).^2); 
+Eb = Es / 1; 
+EbN0_dB = 7.2; 
+EbN0_linear = 10^(EbN0_dB / 10);
+N0 = Eb / EbN0_linear;
+sigma2 = N0 / 2;
+
+noise = sqrt(sigma2) * (randn(1, length(received_samples_noiseless)) + 1j * randn(1, length(received_samples_noiseless)));
+received_samples = received_samples_noiseless + noise;
+decision_statistics = received_samples(samples_per_symbol:samples_per_symbol:end);
+decided_bits = decision_statistics > 0;
+decided_bits = decided_bits(1:length(bits));
+error_input = mean(abs(bpsk_symbols - bits));
+error_output = mean(abs(decided_bits - bits));
+disp(['Error Probability at the Input: ', num2str(error_input)]);
+disp(['Error Probability at the Output: ', num2str(error_output)]);
+disp(['Ideal Error Probability: ', num2str(0.5 * erfc(sqrt(EbN0_linear)))]);
+figure;
+ideal_symbols = [-1, 1];
+plot(ideal_symbols, [0, 0], 'ro-');
+hold on;
+plot(real(decision_statistics), imag(decision_statistics), 'bx');
+hold off;
+
+grid on;
+title('Noisy BPSK Constellation');
+xlabel('Real Part');
+ylabel('Imaginary Part');
+legend('Ideal BPSK Constellation', 'Noisy BPSK Constellation', 'Location', 'best');
+
+sgtitle(['BPSK Constellation with Noise (Eb/N0 = ', num2str(EbN0_dB), ' dB)']);

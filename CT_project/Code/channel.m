@@ -1,0 +1,20 @@
+SNR_dB = 10;
+a = 0.5; 
+b = 1;
+Tb = 1;
+num_bits = 10000; 
+tx_bits = randi([0, 1], 1, num_bits);
+tx_symbols = 2 * tx_bits - 1;
+noise_memoryless = sqrt(10^(-SNR_dB/10)) * randn(1, length(tx_symbols));
+noise_with_memory = sqrt(10^(-SNR_dB/10)) * randn(1, length(tx_symbols));
+rx_symbols_memoryless = tx_symbols + noise_memoryless;
+h = @(t) a * dirac(t) + (1 - a) * dirac(t - b * Tb);
+rx_symbols_with_memory = conv(tx_symbols, h(linspace(0, Tb * num_bits, length(tx_symbols))), 'same');
+rx_symbols_with_memory = rx_symbols_with_memory + noise_with_memory;
+rx_bits_decoded_memoryless = rx_symbols_memoryless > 0;
+rx_bits_decoded_with_memory = rx_symbols_with_memory > 0;
+ber_memoryless = sum(tx_bits ~= rx_bits_decoded_memoryless) / num_bits;
+ber_with_memory = sum(tx_bits ~= rx_bits_decoded_with_memory) / num_bits;
+
+fprintf('Bit Error Rate (Memoryless AWGN Channel): %.4f\n', ber_memoryless);
+fprintf('Bit Error Rate (AWGN Channel with Memory): %.4f\n', ber_with_memory);

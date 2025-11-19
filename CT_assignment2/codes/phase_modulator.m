@@ -1,0 +1,3 @@
+function phase_mod=phase_modulator(message_signal,phase_carrier)
+phase_mod=message_signal.*phase_carrier;
+end

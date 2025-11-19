@@ -1,0 +1,11 @@
+T=1;
+N=5;
+t1=0;
+t2=1;
+syms t;
+xt=2*cos(2*pi*t)+cos(6*pi*t);
+F=fourierCoeff(t,xt,T,t1,t2,N);
+FS_idx=-N:N;
+figure;
+stem(FS_idx,F);
+grid on;
